@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy Birthday Ayesha 🎆</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* CSS is now completely cleaned: no weird spaces or tabs */
+html, body { 
+    margin:0; 
+    padding:0; 
+    width:100%; 
+    height:100%; 
+    background:#000; 
+    overflow:hidden; 
+    font-family: 'Roboto Slab', serif; 
+    display:flex; 
+    justify-content:center; 
+    align-items:center; 
+}
+canvas { 
+    position:absolute; 
+    top:0; 
+    left:0; 
+    width:100%; 
+    height:100%; 
+    z-index:0; 
+}
+
+.overlayText { 
+    position:absolute; 
+    top:50%; 
+    left:50%; 
+    transform:translate(-50%, -50%); 
+    text-align:center; 
+    z-index:1; 
+    pointer-events:none; 
+}
+
+.text {
+    font-family: 'Roboto Slab', serif;
+    font-weight: 900;
+    letter-spacing: 2px;
+    font-size: 72px;
+    color: #fff;
+    text-shadow: 0 6px 24px rgba(255,255,255,0.6), 0 0 48px rgba(255,255,255,0.2);
+    opacity:0;
+    transform:translateY(30px);
+    transition: all 1s ease;
+    animation: floatPulse 3s ease-in-out infinite alternate;
+}
+
+.hb {
+    font-size: 60px;
+    margin-top: 20px;
+    color: #FFD700;
+    text-shadow: 0 4px 12px rgba(255, 215, 0, 0.6), 0 0 20px rgba(255, 215, 0, 0.3);
+}
+
+.show { 
+    opacity:1; 
+    transform:translateY(0); 
+}
+
+@keyframes floatPulse {
+    0%{transform:translateY(0px) scale(1);}
+    100%{transform:translateY(-8px) scale(1.05);}
+}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<audio id="birthdaySong" src="http://googleusercontent.com/file_content/0" preload="auto" loop></audio>
+
+<div class="overlayText">
+  <div id="quote" class="text">YOU LIGHT UP MY WORLD LIKE NOBODY ELSE</div>
+  <div id="hb" class="text hb">HAPPY BIRTHDAY AYESHA!</div>
+</div>
+
+<script>
+// JavaScript is also completely cleaned
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let W = canvas.width = innerWidth;
+let H = canvas.height = innerHeight;
+window.addEventListener('resize',()=>{ W=canvas.width=innerWidth; H=canvas.height=innerHeight; });
+
+/* ---------- FIREWORKS ---------- */
+let rockets=[], particles=[], frame=0;
+function rand(min,max){ return Math.random()*(max-min)+min; }
+function hsvToRgb(h,s,v){ let i=Math.floor(h*6),f=h*6-i,p=v*(1-s),q=v*(1-f*s),t=v*(1-(1-f)*s); switch(i%6){case 0:return`rgba(${v*255|0},${t*255|0},${p*255|0},`;case 1:return`rgba(${q*255|0},${v*255|0},${p*255|0},`;case 2:return`rgba(${p*255|0},${v*255|0},${t*255|0},`;case 3:return`rgba(${p*255|0},${q*255|0},${v*255|0},`;case 4:return`rgba(${t*255|0},${p*255|0},${v*255|0},`;default:return`rgba(${v*255|0},${p*255|0},${q*255|0},`;}}
+
+// spawn rockets faster for more fireworks
+function spawnRocket(){ 
+  for(let j=0;j<2;j++){ // spawn 2 rockets at a time
+    rockets.push({
+      x:rand(W*0.1,W*0.9),
+      y:H+10,
+      vx:rand(-0.5,0.5),
+      vy:-rand(6,9),
+      ax:0, ay:0.02,
+      hue:Math.random(),
+      reached:false,
+      life:0
+    });
+  }
+}
+
+function explode(x,y,hue){
+  for(let i=0;i<rand(80,140)|0;i++){ // more particles
+    const angle=rand(0,Math.PI*2), speed=rand(1.5,7);
+    particles.push({
+      x,y,
+      vx:Math.cos(angle)*speed,
+      vy:Math.sin(angle)*speed,
+      ax:0, ay:0.06,
+      hue,
+      life:rand(80,160),
+      age:0,
+      size:rand(1.6,3.2)
+    });
+  }
+}
+
+function update(){
+  frame++;
+  ctx.fillStyle='rgba(0,0,0,0.16)'; ctx.fillRect(0,0,W,H);
+
+  for(let i=rockets.length-1;i>=0;i--){
+    const r=rockets[i]; r.vx*=0.998; r.vy+=r.ay; r.x+=r.vx; r.y+=r.vy; r.life++;
+    ctx.beginPath(); ctx.fillStyle='#fff'; ctx.arc(r.x,r.y,3,0,Math.PI*2); ctx.fill();
+    for(let t=0;t<2;t++){ctx.globalAlpha=0.7-t*0.25; ctx.fillStyle='#fff'; ctx.fillRect(r.x-r.vx*(t+1)*1.5,r.y-r.vy*(t+1)*1.5,2,2); ctx.globalAlpha=1;}
+    if(r.vy>=-2 && !r.reached){ r.reached=true; explode(r.x,r.y,r.hue); rockets.splice(i,1);}
+    else if(r.life>500) rockets.splice(i,1);
+  }
+
+  for(let i=particles.length-1;i>=0;i--){
+    const p=particles[i]; p.vx*=0.995; p.vy+=p.ay; p.x+=p.vx; p.y+=p.vy; p.age++;
+    const alpha=Math.max(0,1-p.age/p.life); ctx.globalAlpha=alpha;
+    ctx.fillStyle=hsvToRgb(p.hue,0.9,1)+(0.7+0.3*alpha)+')';
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.size,0,Math.PI*2); ctx.fill(); ctx.globalAlpha=1;
+    if(p.age>p.life) particles.splice(i,1);
+  }
+
+  if(frame%6===0){ctx.globalAlpha=0.06; ctx.fillStyle='#fff'; ctx.fillRect(rand(0,W),rand(0,H*0.6),2,2); ctx.globalAlpha=1;}
+
+  requestAnimationFrame(update);
+}
+
+setInterval(spawnRocket,300);
+update();
+
+/* ---------- TEXT AND MUSIC ANIMATION ---------- */
+const quoteEl=document.getElementById('quote');
+const hbEl=document.getElementById('hb');
+const audioEl = document.getElementById('birthdaySong');
+
+// Function to start playback on first user interaction
+function startPlayback() {
+    audioEl.play().catch(error => {
+        console.log("Autoplay blocked. User interaction required to play audio.", error);
+    });
+    document.removeEventListener('click', startPlayback);
+    document.removeEventListener('touchstart', startPlayback);
+}
+
+// Attach listeners to start the music on the first click/tap
+document.addEventListener('click', startPlayback);
+document.addEventListener('touchstart', startPlayback);
+
+
+setTimeout(()=>{quoteEl.classList.add('show');},500);
+setTimeout(()=>{hbEl.classList.add('show');},1500);
+
+</script>
+</body>
+</html>
